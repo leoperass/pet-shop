@@ -19,6 +19,7 @@ import { Input } from '@/components/ui/input';
 import {
   CalendarIcon,
   ChevronDownIcon,
+  Clock,
   PawPrint,
   Phone,
   User,
@@ -28,20 +29,46 @@ import { IMaskInput } from 'react-imask';
 import { Popover, PopoverContent, PopoverTrigger } from '../ui/popover';
 import { Calendar } from '../ui/calendar';
 import { cn } from 'cn';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '../ui/select';
 
-const appointmentFormSchema = z.object({
-  tutorName: z.string().min(3, 'O nome do tutor é obrigatório'),
-  petName: z.string().min(3, 'O nome do pet é obrigatório'),
-  phone: z.string().min(11, 'O Telefone é obrigatório'),
-  description: z.string().min(4, 'A descrição é obrigatória'),
-  scheduleAt: z
-    .date({
-      error: 'A data é obrigatória',
-    })
-    .min(startOfToday(), {
-      message: 'A data não pode ser no passado',
-    }),
-});
+const appointmentFormSchema = z
+  .object({
+    tutorName: z.string().min(3, 'O nome do tutor é obrigatório'),
+    petName: z.string().min(3, 'O nome do pet é obrigatório'),
+    phone: z.string().min(11, 'O Telefone é obrigatório'),
+    description: z.string().min(4, 'A descrição é obrigatória'),
+    scheduleAt: z
+      .date({
+        error: 'A data é obrigatória',
+      })
+      .min(startOfToday(), {
+        message: 'A data não pode ser no passado',
+      }),
+    time: z.string().min(1, 'A hora é obrigatória'),
+  })
+  .refine(
+    (data) => {
+      const [hour, minute] = data.time.split(':');
+
+      const appointmentDate = new Date(data.scheduleAt);
+      appointmentDate.setHours(Number(hour));
+      appointmentDate.setMinutes(Number(minute));
+
+      const now = new Date();
+
+      return appointmentDate > now;
+    },
+    {
+      path: ['time'],
+      error: 'O horário não pode ser no passado',
+    }
+  );
 
 type appointmentFormValues = z.infer<typeof appointmentFormSchema>;
 
@@ -258,9 +285,63 @@ export const AppointmentForm = () => {
             <FieldError errors={[form.formState.errors.scheduleAt]} />
           </Field>
 
+          <Field>
+            <FieldLabel
+              htmlFor="time"
+              className="text-label-medium-size text-content-primary"
+            >
+              Hora
+            </FieldLabel>
+
+            <Controller
+              name="time"
+              control={form.control}
+              render={({ field }) => (
+                <Select value={field.value} onValueChange={field.onChange}>
+                  <SelectTrigger>
+                    <div className="flex items-center gap-2">
+                      <Clock className="h-4 w-4 text-content-brand" />
+                      <SelectValue
+                        placeholder="-- : --"
+                        className="text-content-secondary"
+                      />
+                    </div>
+                  </SelectTrigger>
+                  <SelectContent>
+                    {TIME_OPTIONS.map((time) => (
+                      <SelectItem key={time} value={time}>
+                        {time}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              )}
+            />
+
+            <FieldError errors={[form.formState.errors.time]} />
+          </Field>
+
           <Button type="submit">Salvar</Button>
         </form>
       </DialogContent>
     </Dialog>
   );
 };
+
+const generateTimeOptions = (): string[] => {
+  const times: string[] = [];
+
+  for (let hour = 9; hour <= 21; hour++) {
+    for (let minute = 0; minute < 60; minute += 30) {
+      if (hour === 21 && minute > 0) break;
+
+      const timeString = `${hour.toString().padStart(2, '0')}:${minute.toString().padStart(2, '0')}`;
+
+      times.push(timeString);
+    }
+  }
+
+  return times;
+};
+
+const TIME_OPTIONS = generateTimeOptions();
