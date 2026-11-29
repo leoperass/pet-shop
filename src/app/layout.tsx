@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Inter_Tight, Inter, Geist } from 'next/font/google';
 import './globals.css';
 import { cn } from '@/lib/utils';
+import { Toaster } from 'sonner';
 
 const interTight = Inter_Tight({
   variable: '--font-inter-tight',
@@ -32,7 +33,10 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
         interTight.variable
       )}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col">
+        {children}
+        <Toaster position="top-right" />
+      </body>
     </html>
   );
 }
