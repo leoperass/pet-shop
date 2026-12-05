@@ -38,6 +38,7 @@ import {
   SelectValue,
 } from '../ui/select';
 import { toast } from 'sonner';
+import { createAppointment } from '@/app/actions';
 
 const appointmentFormSchema = z
   .object({
@@ -87,18 +88,28 @@ export const AppointmentForm = () => {
     },
   });
 
-  const onSubmit = (data: appointmentFormValues) => {
+  const onSubmit = async (data: appointmentFormValues) => {
     const [hour, minute] = data.time.split(':');
 
     const scheduleAt = new Date(data.scheduleAt);
 
     scheduleAt.setHours(Number(hour), Number(minute), 0, 0);
 
-    console.log(data);
+    const result = await createAppointment({
+      ...data,
+      scheduleAt,
+    });
+
+    if (result?.error) {
+      toast.error(result.error);
+      return;
+    }
 
     {
       toast.success('O agendamento foi enviado com sucesso');
     }
+
+    form.reset;
   };
 
   return (

@@ -41,7 +41,9 @@ export const PeriodSection = ({ period }: PeriodSectionProps) => {
           </div>
         </div>
       ) : (
-        <p>Nenhum agendamento para esse período</p>
+        <p className="text-paragraph-small text-content-secondary p-5">
+          Nenhum agendamento para esse período
+        </p>
       )}
     </section>
   );
