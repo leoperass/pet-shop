@@ -39,6 +39,7 @@ import {
 } from '../ui/select';
 import { toast } from 'sonner';
 import { createAppointment } from '@/app/actions';
+import { useState } from 'react';
 
 const appointmentFormSchema = z
   .object({
@@ -76,6 +77,8 @@ const appointmentFormSchema = z
 type appointmentFormValues = z.infer<typeof appointmentFormSchema>;
 
 export const AppointmentForm = () => {
+  const [isOpen, setIsOpen] = useState(false);
+
   const form = useForm<appointmentFormValues>({
     resolver: zodResolver(appointmentFormSchema),
     defaultValues: {
@@ -109,11 +112,12 @@ export const AppointmentForm = () => {
       toast.success('O agendamento foi enviado com sucesso');
     }
 
+    setIsOpen(false);
     form.reset;
   };
 
   return (
-    <Dialog>
+    <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogTrigger
         render={
           <Button
