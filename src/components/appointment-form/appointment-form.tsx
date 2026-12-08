@@ -39,7 +39,8 @@ import {
 } from '../ui/select';
 import { toast } from 'sonner';
 import { createAppointment } from '@/app/actions';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { Appointment } from '@/types/appointment';
 
 const appointmentFormSchema = z
   .object({
@@ -76,7 +77,15 @@ const appointmentFormSchema = z
 
 type appointmentFormValues = z.infer<typeof appointmentFormSchema>;
 
-export const AppointmentForm = () => {
+type AppointmentFormProps = {
+  appointment?: Appointment;
+  children?: React.ReactNode;
+};
+
+export const AppointmentForm = ({
+  appointment,
+  children,
+}: AppointmentFormProps) => {
   const [isOpen, setIsOpen] = useState(false);
 
   const form = useForm<appointmentFormValues>({
@@ -116,18 +125,13 @@ export const AppointmentForm = () => {
     form.reset;
   };
 
+  useEffect(() => {
+    form.reset(appointment);
+  }, [appointment, form]);
+
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
-      <DialogTrigger
-        render={
-          <Button
-            variant="brand"
-            className="uppercase px-6 py-6 cursor-pointer"
-          />
-        }
-      >
-        Novo Agendamento
-      </DialogTrigger>
+      {children && <DialogTrigger>{children}</DialogTrigger>}
 
       <DialogContent variant="appointment" overlayVariant="blurred">
         <DialogHeader>

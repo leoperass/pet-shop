@@ -1,5 +1,6 @@
 import { AppointmentForm } from '@/components/appointment-form/appointment-form';
 import { PeriodSection } from '@/components/period-section';
+import { Button } from '@/components/ui/button';
 import { prisma } from '@/lib/prisma';
 import { groupAppointmentByPeriod } from '@/utils';
 
@@ -37,7 +38,14 @@ export default async function Home() {
         md:p-0
       "
       >
-        <AppointmentForm />
+        <AppointmentForm>
+          <Button
+            variant="brand"
+            className="uppercase px-6 py-6 cursor-pointer"
+          >
+            Agendamento
+          </Button>
+        </AppointmentForm>
       </div>
     </div>
   );
